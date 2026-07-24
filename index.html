@@ -730,6 +730,55 @@
             }
         }
 
+        /* Ratio Trainer Visuals */
+        .visual-bar-container {
+            width: 100%;
+            height: 40px;
+            background: var(--surface-elevated);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 24px;
+            border: 2px solid var(--border);
+        }
+
+        .visual-part-pot {
+            background: var(--primary);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--bg);
+            font-weight: 700;
+            transition: width 0.3s ease;
+        }
+
+        .visual-part-call {
+            background: var(--warning);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--bg);
+            font-weight: 700;
+            transition: width 0.3s ease;
+        }
+
+        .visual-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: -16px;
+            margin-bottom: 24px;
+            font-size: 11px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
         /* Keyboard hint */
         .keyboard-hint {
             text-align: center;
@@ -824,6 +873,14 @@
                             <div class="scenario-label">The Situation</div>
                             <div class="pot-amount" id="pot-display">$100</div>
                             <div class="bet-info">Opponent bets <span class="bet-amount" id="bet-display">$50</span></div>
+                            
+                            <div id="game-visual-container" style="margin: 24px auto; max-width: 400px; display: none;">
+                                <div class="visual-bar-container" style="height: 30px;">
+                                    <div id="game-visual-pot" class="visual-part-pot">POT</div>
+                                    <div id="game-visual-call" class="visual-part-call">CALL</div>
+                                </div>
+                            </div>
+
                             <div class="scenario-question" id="question-display">
                                 What are the pot odds?
                             </div>
@@ -876,17 +933,19 @@
         <!-- Ratio Trainer -->
         <section id="ratio" class="section">
             <h2 class="section-title">Ratio Trainer</h2>
-            <p class="section-desc">Master the mental conversion between odds ratios and percentages.</p>
+            <p class="section-desc">Master the mental conversion between odds ratios, percentages, and visual patterns.</p>
 
             <div class="mode-selector">
                 <button class="mode-btn active" onclick="setRatioMode('toPercent')">Ratio → %</button>
                 <button class="mode-btn" onclick="setRatioMode('toRatio')">% → Ratio</button>
+                <button class="mode-btn" onclick="setRatioMode('visual')">👁️ Visual Recognition</button>
+                <button class="mode-btn" onclick="setRatioMode('mixed')">🔀 All Formats</button>
             </div>
 
             <div id="ratio-start" class="game-card start-screen">
                 <div class="start-icon">📊</div>
                 <div class="start-title">Quick Ratio Practice</div>
-                <p class="start-desc">60 seconds. See how many you can get right.</p>
+                <p class="start-desc">60 seconds. Learn to recognize odds instantly by numbers or visuals.</p>
                 <button class="btn btn-primary" onclick="startRatioTrainer()">Start</button>
             </div>
 
@@ -911,6 +970,13 @@
                 </div>
 
                 <div class="game-card">
+                    <div id="visual-recognition-area" style="display: none;">
+                        <div class="visual-bar-container">
+                            <div id="visual-pot" class="visual-part-pot" style="width: 66%;">POT</div>
+                            <div id="visual-call" class="visual-part-call" style="width: 33%;">CALL</div>
+                        </div>
+                    </div>
+
                     <div class="ratio-display" id="ratio-display">3:1</div>
                     <div class="ratio-question" id="ratio-question">Convert to percentage</div>
 
@@ -1082,40 +1148,43 @@
 
             <div class="tutorial-card">
                 <h3>📊 Pot Odds Cheat Sheet</h3>
-                <div class="cheat-sheet">
+                <div class="cheat-sheet" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
                     <div class="cheat-item">
                         <div class="cheat-ratio">1:1</div>
-                        <div class="cheat-pct">50%</div>
+                        <div class="cheat-pct">50% | 2.00 | +100</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">2:1</div>
-                        <div class="cheat-pct">33%</div>
+                        <div class="cheat-pct">33% | 3.00 | +200</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">3:1</div>
-                        <div class="cheat-pct">25%</div>
+                        <div class="cheat-pct">25% | 4.00 | +300</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">4:1</div>
-                        <div class="cheat-pct">20%</div>
+                        <div class="cheat-pct">20% | 5.00 | +400</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">5:1</div>
-                        <div class="cheat-pct">17%</div>
+                        <div class="cheat-pct">17% | 6.00 | +500</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">6:1</div>
-                        <div class="cheat-pct">14%</div>
+                        <div class="cheat-pct">14% | 7.00 | +600</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">8:1</div>
-                        <div class="cheat-pct">11%</div>
+                        <div class="cheat-pct">11% | 9.00 | +800</div>
                     </div>
                     <div class="cheat-item">
                         <div class="cheat-ratio">10:1</div>
-                        <div class="cheat-pct">9%</div>
+                        <div class="cheat-pct">9% | 11.00 | +1000</div>
                     </div>
                 </div>
+                <p style="font-size: 11px; color: var(--muted); margin-top: 12px; text-align: center;">
+                    Format: Ratio | Percentage | Decimal | American
+                </p>
             </div>
 
             <div class="tutorial-card">
@@ -1357,6 +1426,18 @@
             document.getElementById('pot-display').textContent = `$${scenario.pot}`;
             document.getElementById('bet-display').textContent = `$${scenario.bet}`;
             
+            // Update visual bar
+            const visualContainer = document.getElementById('game-visual-container');
+            if (state.difficulty === 'beginner') {
+                visualContainer.style.display = 'block';
+                const potPct = (scenario.pot / total) * 100;
+                const callPct = (scenario.bet / total) * 100;
+                document.getElementById('game-visual-pot').style.width = `${potPct}%`;
+                document.getElementById('game-visual-call').style.width = `${callPct}%`;
+            } else {
+                visualContainer.style.display = 'none';
+            }
+
             const answersContainer = document.getElementById('answers-container');
             const feedbackContainer = document.getElementById('feedback-container');
             const nextBtn = document.getElementById('next-btn');
@@ -1491,7 +1572,13 @@
         function setRatioMode(mode) {
             state.ratioMode = mode;
             document.querySelectorAll('#ratio .mode-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.textContent.includes(mode === 'toPercent' ? 'Ratio → %' : '% → Ratio'));
+                const modeText = {
+                    'toPercent': 'Ratio → %',
+                    'toRatio': '% → Ratio',
+                    'visual': 'Visual Recognition',
+                    'mixed': 'All Formats'
+                }[mode];
+                btn.classList.toggle('active', btn.textContent.includes(modeText));
             });
         }
 
@@ -1534,26 +1621,65 @@
             }, 1000);
         }
 
+        const commonRatios = [
+            { ratio: '1:1', percent: 50, decimal: '2.00', american: '+100' },
+            { ratio: '2:1', percent: 33, decimal: '3.00', american: '+200' },
+            { ratio: '3:1', percent: 25, decimal: '4.00', american: '+300' },
+            { ratio: '4:1', percent: 20, decimal: '5.00', american: '+400' },
+            { ratio: '5:1', percent: 17, decimal: '6.00', american: '+500' },
+            { ratio: '6:1', percent: 14, decimal: '7.00', american: '+600' },
+            { ratio: '3:2', percent: 40, decimal: '2.50', american: '+150' },
+            { ratio: '2:3', percent: 60, decimal: '1.67', american: '-150' },
+            { ratio: '4:3', percent: 43, decimal: '2.33', american: '+133' },
+            { ratio: '10:1', percent: 9, decimal: '11.00', american: '+1000' },
+        ];
+
         function showRatioQuestion() {
             const ratioDisplay = document.getElementById('ratio-display');
             const questionDisplay = document.getElementById('ratio-question');
             const answersContainer = document.getElementById('ratio-answers');
-            
-            const commonRatios = [
-                { ratio: '1:1', percent: 50 },
-                { ratio: '2:1', percent: 33 },
-                { ratio: '3:1', percent: 25 },
-                { ratio: '4:1', percent: 20 },
-                { ratio: '5:1', percent: 17 },
-                { ratio: '6:1', percent: 14 },
-                { ratio: '3:2', percent: 40 },
-                { ratio: '2:3', percent: 60 },
-                { ratio: '4:3', percent: 43 },
-            ];
+            const visualArea = document.getElementById('visual-recognition-area');
             
             const item = commonRatios[Math.floor(Math.random() * commonRatios.length)];
+            let currentMode = state.ratioMode;
             
-            if (state.ratioMode === 'toPercent') {
+            if (currentMode === 'mixed') {
+                const modes = ['toPercent', 'toRatio', 'visual', 'toDecimal', 'toAmerican'];
+                currentMode = modes[Math.floor(Math.random() * modes.length)];
+            }
+
+            // Reset displays
+            ratioDisplay.style.display = 'block';
+            visualArea.style.display = 'none';
+
+            if (currentMode === 'visual') {
+                ratioDisplay.style.display = 'none';
+                visualArea.style.display = 'block';
+                questionDisplay.textContent = 'What are these pot odds?';
+                
+                // Calculate widths. item.ratio is like "2:1" -> Pot 2, Call 1.
+                // Pot % of bar = Pot / (Pot + Call)
+                const parts = item.ratio.split(':');
+                const potWeight = parseFloat(parts[0]);
+                const callWeight = parseFloat(parts[1]);
+                const totalWeight = potWeight + callWeight;
+                
+                const potPct = (potWeight / totalWeight) * 100;
+                const callPct = (callWeight / totalWeight) * 100;
+                
+                document.getElementById('visual-pot').style.width = `${potPct}%`;
+                document.getElementById('visual-call').style.width = `${callPct}%`;
+                
+                const correctRatio = item.ratio;
+                const wrong = generateWrongRatiosText(correctRatio);
+                const answers = shuffle([correctRatio, ...wrong]);
+                const correctIdx = answers.indexOf(correctRatio);
+                
+                answersContainer.innerHTML = answers.map((a, i) => 
+                    `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                ).join('');
+
+            } else if (currentMode === 'toPercent') {
                 ratioDisplay.textContent = item.ratio;
                 questionDisplay.textContent = 'Convert to percentage';
                 
@@ -1564,22 +1690,42 @@
                 answersContainer.innerHTML = answers.map((a, i) => 
                     `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
                 ).join('');
-            } else {
+            } else if (currentMode === 'toRatio') {
                 ratioDisplay.textContent = `${item.percent}%`;
                 questionDisplay.textContent = 'Convert to ratio';
                 
-                const correctRatio = item.percent === 50 ? '1:1' : 
-                                     item.percent === 33 ? '2:1' :
-                                     item.percent === 25 ? '3:1' :
-                                     item.percent === 20 ? '4:1' :
-                                     item.percent === 17 ? '5:1' :
-                                     item.percent === 14 ? '6:1' :
-                                     item.percent === 40 ? '3:2' :
-                                     item.percent === 60 ? '2:3' : '4:3';
-                
+                const correctRatio = item.ratio;
                 const wrong = generateWrongRatiosText(correctRatio);
                 const answers = shuffle([correctRatio, ...wrong]);
                 const correctIdx = answers.indexOf(correctRatio);
+                
+                answersContainer.innerHTML = answers.map((a, i) => 
+                    `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                ).join('');
+            } else if (currentMode === 'toDecimal') {
+                ratioDisplay.textContent = item.ratio;
+                questionDisplay.textContent = 'Convert to Decimal odds';
+                
+                const correct = item.decimal;
+                const wrong = [
+                    (parseFloat(correct) + 0.5).toFixed(2),
+                    (parseFloat(correct) - 0.5).toFixed(2),
+                    (parseFloat(correct) + 1.0).toFixed(2)
+                ];
+                const answers = shuffle([correct, ...wrong]);
+                const correctIdx = answers.indexOf(correct);
+                
+                answersContainer.innerHTML = answers.map((a, i) => 
+                    `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                ).join('');
+            } else if (currentMode === 'toAmerican') {
+                ratioDisplay.textContent = item.ratio;
+                questionDisplay.textContent = 'Convert to American odds';
+                
+                const correct = item.american;
+                const wrong = ['+100', '+200', '+300', '+400', '+500', '-110', '-150'].filter(a => a !== correct).slice(0, 3);
+                const answers = shuffle([correct, ...wrong]);
+                const correctIdx = answers.indexOf(correct);
                 
                 answersContainer.innerHTML = answers.map((a, i) => 
                     `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
