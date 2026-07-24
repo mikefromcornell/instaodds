@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaOdds — Master Pot Odds in Seconds</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface-elevated: #1c2128;
+            --border: #30363d;
+            --primary: #58a6ff;
+            --success: #3fb950;
+            --danger: #f85149;
+            --warning: #d29922;
+            --text: #c9d1d9;
+            --muted: #8b949e;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 60px 0 40px;
+            background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+        }
+
+        .hero h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(36px, 8vw, 56px);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, #a371f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 500px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: #79b8ff;
+            box-shadow: 0 4px 20px rgba(88, 166, 255, 0.3);
+        }
+
+        /* Nav Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 0 20px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 12px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Section */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .section-desc {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 32px;
+        }
+
+        /* Game Card */
+        .game-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        /* Scenario Display */
+        .scenario {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .scenario-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .pot-amount {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .bet-info {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            color: var(--text);
+        }
+
+        .bet-amount {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .scenario-question {
+            margin-top: 24px;
+            padding: 16px;
+            background: var(--surface-elevated);
+            border-radius: 8px;
+            font-size: 18px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            padding: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-value.streak {
+            color: var(--warning);
+        }
+
+        .stat-value.success {
+            color: var(--success);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+        }
+
+        /* Answer Buttons */
+        .answers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .answer-btn {
+            background: var(--surface-elevated);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 20px 16px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            text-align: center;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .answer-btn.correct {
+            background: var(--success);
+            border-color: var(--success);
+            color: var(--bg);
+            animation: pulse-green 0.3s ease;
+        }
+
+        .answer-btn.incorrect {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+            animation: shake 0.3s ease;
+        }
+
+        .answer-btn.reveal {
+            border-color: var(--success);
+            background: rgba(63, 185, 80, 0.2);
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            animation: slideUp 0.2s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: rgba(63, 185, 80, 0.15);
+            border: 1px solid var(--success);
+        }
+
+        .feedback.incorrect {
+            background: rgba(248, 81, 73, 0.15);
+            border: 1px solid var(--danger);
+        }
+
+        .feedback-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feedback.correct .feedback-title {
+            color: var(--success);
+        }
+
+        .feedback.incorrect .feedback-title {
+            color: var(--danger);
+        }
+
+        .feedback-math {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .feedback-explanation {
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        /* Next Button */
+        .next-btn {
+            display: block;
+            width: 100%;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .next-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg);
+        }
+
+        /* Timer */
+        .timer-container {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .timer {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 3px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .timer.warning {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .timer.danger {
+            border-color: var(--danger);
+            color: var(--danger);
+            animation: pulse 0.5s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Difficulty Selector */
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .diff-btn {
+            padding: 8px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .diff-btn:hover {
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        .diff-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg);
+        }
+
+        /* Tutorial Cards */
+        .tutorial-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .tutorial-card h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .tutorial-card p {
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .formula-box {
+            background: var(--surface-elevated);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            margin: 16px 0;
+        }
+
+        .formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            color: var(--warning);
+        }
+
+        .example {
+            background: var(--surface-elevated);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .example-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .example-calc {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+        }
+
+        .example-result {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Cheat Sheet */
+        .cheat-sheet {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+
+        .cheat-item {
+            background: var(--surface-elevated);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .cheat-ratio {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .cheat-pct {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--success);
+        }
+
+        /* Ratio Trainer */
+        .ratio-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 64px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin: 40px 0;
+        }
+
+        .ratio-question {
+            text-align: center;
+            font-size: 18px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg);
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .progress-ring .bg {
+            stroke: var(--border);
+        }
+
+        .progress-ring .progress {
+            stroke: var(--success);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.3s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Results Screen */
+        .results {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 8px;
+        }
+
+        .results-label {
+            font-size: 18px;
+            color: var(--muted);
+            margin-bottom: 32px;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .results-stat {
+            background: var(--surface-elevated);
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .results-stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .results-stat-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .start-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .start-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .start-desc {
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .pot-amount {
+                font-size: 36px;
+            }
+
+            .bet-info {
+                font-size: 20px;
+            }
+
+            .answers {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-bar {
+                gap: 16px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        .key {
+            display: inline-block;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero -->
+    <header class="hero">
+        <h1>InstaOdds</h1>
+        <p>Train your brain to instantly calculate pot odds and make better decisions at the table.</p>
+        <div class="hero-buttons">
+            <button class="btn btn-primary" onclick="showSection('game')">🎯 Start Training</button>
+            <button class="btn" onclick="showSection('ratio')">📊 Ratio Trainer</button>
+            <button class="btn" onclick="showSection('learn')">📚 Learn</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('game')">Pot Odds</button>
+            <button class="nav-tab" onclick="showSection('ratio')">Ratio Trainer</button>
+            <button class="nav-tab" onclick="showSection('implied')">Implied Odds</button>
+            <button class="nav-tab" onclick="showSection('learn')">Learn</button>
+            <button class="nav-tab" onclick="showSection('reference')">Reference</button>
+        </nav>
+
+        <!-- Pot Odds Game -->
+        <section id="game" class="section active">
+            <h2 class="section-title">Pot Odds Training</h2>
+            <p class="section-desc">Calculate whether a call is profitable based on pot odds vs. your equity.</p>
+
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setGameMode('practice')">Practice</button>
+                <button class="mode-btn" onclick="setGameMode('timed60')">⏱️ 60 sec</button>
+                <button class="mode-btn" onclick="setGameMode('timed120')">⏱️ 120 sec</button>
+                <button class="mode-btn" onclick="setGameMode('challenge')">🎯 10 Questions</button>
+            </div>
+
+            <div class="difficulty-selector">
+                <button class="diff-btn active" onclick="setDifficulty('beginner')">Beginner</button>
+                <button class="diff-btn" onclick="setDifficulty('intermediate')">Intermediate</button>
+                <button class="diff-btn" onclick="setDifficulty('advanced')">Advanced</button>
+            </div>
+
+            <div id="game-area">
+                <!-- Start Screen -->
+                <div id="game-start" class="game-card start-screen">
+                    <div class="start-icon">🎯</div>
+                    <div class="start-title">Ready to train?</div>
+                    <p class="start-desc">Calculate pot odds and decide: Call or Fold?</p>
+                    <button class="btn btn-primary" onclick="startGame()">Start Training</button>
+                </div>
+
+                <!-- Game Screen -->
+                <div id="game-play" style="display: none;">
+                    <div class="stats-bar">
+                        <div class="stat">
+                            <div class="stat-value" id="score-display">0</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value streak" id="streak-display">0</div>
+                            <div class="stat-label">Streak 🔥</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value success" id="accuracy-display">--%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                    </div>
+
+                    <div id="timer-display" class="timer-container" style="display: none;">
+                        <div class="timer" id="timer">60</div>
+                    </div>
+
+                    <div class="game-card">
+                        <div class="scenario">
+                            <div class="scenario-label">The Situation</div>
+                            <div class="pot-amount" id="pot-display">$100</div>
+                            <div class="bet-info">Opponent bets <span class="bet-amount" id="bet-display">$50</span></div>
+                            <div class="scenario-question" id="question-display">
+                                What are the pot odds?
+                            </div>
+                        </div>
+
+                        <div class="answers" id="answers-container">
+                            <!-- Generated by JS -->
+                        </div>
+
+                        <div id="feedback-container"></div>
+
+                        <button class="next-btn" id="next-btn" style="display: none;" onclick="nextQuestion()">
+                            Next Question →
+                        </button>
+                    </div>
+
+                    <div class="keyboard-hint">
+                        Press <span class="key">1</span>-<span class="key">4</span> to answer, <span class="key">Space</span> for next
+                    </div>
+                </div>
+
+                <!-- Results Screen -->
+                <div id="game-results" style="display: none;">
+                    <div class="game-card results">
+                        <div class="results-score" id="final-score">0/10</div>
+                        <div class="results-label">questions answered correctly</div>
+                        
+                        <div class="results-stats">
+                            <div class="results-stat">
+                                <div class="results-stat-value" id="final-accuracy">0%</div>
+                                <div class="results-stat-label">Accuracy</div>
+                            </div>
+                            <div class="results-stat">
+                                <div class="results-stat-value" id="final-streak">0</div>
+                                <div class="results-stat-label">Best Streak</div>
+                            </div>
+                            <div class="results-stat">
+                                <div class="results-stat-value" id="final-time">0s</div>
+                                <div class="results-stat-label">Time</div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="startGame()">Play Again</button>
+                        <button class="btn" onclick="showSection('learn')" style="margin-left: 8px;">Review Concepts</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ratio Trainer -->
+        <section id="ratio" class="section">
+            <h2 class="section-title">Ratio Trainer</h2>
+            <p class="section-desc">Master the mental conversion between odds ratios and percentages.</p>
+
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="setRatioMode('toPercent')">Ratio → %</button>
+                <button class="mode-btn" onclick="setRatioMode('toRatio')">% → Ratio</button>
+            </div>
+
+            <div id="ratio-start" class="game-card start-screen">
+                <div class="start-icon">📊</div>
+                <div class="start-title">Quick Ratio Practice</div>
+                <p class="start-desc">60 seconds. See how many you can get right.</p>
+                <button class="btn btn-primary" onclick="startRatioTrainer()">Start</button>
+            </div>
+
+            <div id="ratio-play" style="display: none;">
+                <div class="stats-bar">
+                    <div class="stat">
+                        <div class="stat-value success" id="ratio-score">0</div>
+                        <div class="stat-label">Correct</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="ratio-total">0</div>
+                        <div class="stat-label">Answered</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value streak" id="ratio-streak">0</div>
+                        <div class="stat-label">Streak</div>
+                    </div>
+                </div>
+
+                <div class="timer-container">
+                    <div class="timer" id="ratio-timer">60</div>
+                </div>
+
+                <div class="game-card">
+                    <div class="ratio-display" id="ratio-display">3:1</div>
+                    <div class="ratio-question" id="ratio-question">Convert to percentage</div>
+
+                    <div class="answers" id="ratio-answers">
+                        <!-- Generated by JS -->
+                    </div>
+
+                    <div id="ratio-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ratio-results" style="display: none;">
+                <div class="game-card results">
+                    <div class="results-score" id="ratio-final">0</div>
+                    <div class="results-label">correct in 60 seconds</div>
+                    <button class="btn btn-primary" onclick="startRatioTrainer()">Try Again</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Implied Odds -->
+        <section id="implied" class="section">
+            <h2 class="section-title">Implied Odds</h2>
+            <p class="section-desc">Advanced scenarios that include potential future wins.</p>
+
+            <div id="implied-start" class="game-card start-screen">
+                <div class="start-icon">💎</div>
+                <div class="start-title">Implied Odds Trainer</div>
+                <p class="start-desc">Factor in future streets when deciding whether to call.</p>
+                <button class="btn btn-primary" onclick="startImpliedGame()">Start Training</button>
+            </div>
+
+            <div id="implied-play" style="display: none;">
+                <div class="stats-bar">
+                    <div class="stat">
+                        <div class="stat-value" id="implied-score">0</div>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value streak" id="implied-streak">0</div>
+                        <div class="stat-label">Streak</div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="scenario">
+                        <div class="scenario-label">The Situation</div>
+                        <div class="pot-amount" id="implied-pot">$100</div>
+                        <div class="bet-info">Opponent bets <span class="bet-amount" id="implied-bet">$50</span></div>
+                        <div style="margin-top: 12px; font-size: 14px; color: var(--muted);">
+                            You have <span id="implied-behind" style="color: var(--text);">$300</span> behind
+                        </div>
+                        <div class="scenario-question">
+                            <span id="implied-question">You have a flush draw. If you hit, you estimate you'll win an extra $150 on later streets.</span>
+                        </div>
+                    </div>
+
+                    <div class="answers" id="implied-answers">
+                        <!-- Generated by JS -->
+                    </div>
+
+                    <div id="implied-feedback"></div>
+
+                    <button class="next-btn" id="implied-next" style="display: none;" onclick="nextImpliedQuestion()">
+                        Next Question →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learn Section -->
+        <section id="learn" class="section">
+            <h2 class="section-title">Learn: Pot Odds Explained</h2>
+            <p class="section-desc">The foundation of profitable calling decisions.</p>
+
+            <div class="tutorial-card">
+                <h3>What Are Pot Odds?</h3>
+                <p>Pot odds represent the ratio of the current pot size to the cost of a call. They tell you how much you're getting paid for your money when you call a bet.</p>
+                
+                <div class="formula-box">
+                    <div class="formula">Pot Odds = (Pot + Bet) / Bet</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-title">Example</div>
+                    <div class="example-calc">
+                        Pot: $100, Opponent bets: $50<br>
+                        → ($100 + $50) / $50 = $150 / $50 = <span class="example-result">3:1</span><br>
+                        → Or <span class="example-result">33%</span> as a percentage
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>Converting to Percentage</h3>
+                <p>The quick mental math trick: divide the bet amount by the total pot (pot + bet), then multiply by 100.</p>
+
+                <div class="formula-box">
+                    <div class="formula">% = Bet / (Pot + Bet) × 100</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-title">Quick Conversions to Memorize</div>
+                    <div class="example-calc">
+                        2:1 odds = 33% | 3:1 odds = 25% | 4:1 odds = 20%<br>
+                        5:1 odds = 17% | 6:1 odds = 14% | 10:1 odds = 9%
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>Call or Fold?</h3>
+                <p>Compare your pot odds to your equity (chance of winning). If your equity is greater than the pot odds percentage, it's a profitable call in the long run.</p>
+
+                <div class="formula-box">
+                    <div class="formula">Call if Equity > Pot Odds %</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-title">Example: Flush Draw</div>
+                    <div class="example-calc">
+                        Pot odds: 33% (you need to win 33%+ to call)<br>
+                        Flush draw equity: ~35% (9 outs × 4 = 36%)<br>
+                        → <span class="example-result">35% > 33% = PROFITABLE CALL ✓</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>The 4×2 Rule (Quick Equity Estimate)</h3>
+                <p>For a quick equity estimate: multiply your outs by 4 on the flop, or by 2 on the turn.</p>
+
+                <div class="formula-box">
+                    <div class="formula">Flop Equity ≈ Outs × 4 | Turn Equity ≈ Outs × 2</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-title">Example: Open-Ended Straight Draw</div>
+                    <div class="example-calc">
+                        8 outs × 4 = ~32% equity on the flop<br>
+                        Compare to pot odds and decide!
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>Implied Odds</h3>
+                <p>When your opponent is likely to pay you off on later streets if you hit your hand, you can call with worse odds because your actual win is larger than the current pot.</p>
+
+                <div class="formula-box">
+                    <div class="formula">Effective Pot = Pot + Implied Wins</div>
+                </div>
+
+                <div class="example">
+                    <div class="example-title">Example</div>
+                    <div class="example-calc">
+                        Pot: $100, Bet: $50 (pot odds = 33%)<br>
+                        But if you hit your straight, opponent will call $200 more on the river<br>
+                        → Your effective odds are much better than the nominal 33%
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reference Section -->
+        <section id="reference" class="section">
+            <h2 class="section-title">Quick Reference</h2>
+            <p class="section-desc">Cheat sheets for quick mental math at the table.</p>
+
+            <div class="tutorial-card">
+                <h3>📊 Pot Odds Cheat Sheet</h3>
+                <div class="cheat-sheet">
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">1:1</div>
+                        <div class="cheat-pct">50%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">2:1</div>
+                        <div class="cheat-pct">33%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">3:1</div>
+                        <div class="cheat-pct">25%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">4:1</div>
+                        <div class="cheat-pct">20%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">5:1</div>
+                        <div class="cheat-pct">17%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">6:1</div>
+                        <div class="cheat-pct">14%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">8:1</div>
+                        <div class="cheat-pct">11%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">10:1</div>
+                        <div class="cheat-pct">9%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>🃏 Common Hand Odds</h3>
+                <div class="cheat-sheet">
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Flush Draw (flop)</div>
+                        <div class="cheat-pct">35%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Straight Draw (flop)</div>
+                        <div class="cheat-pct">32%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Gutshot (flop)</div>
+                        <div class="cheat-pct">16%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Flush Draw (turn)</div>
+                        <div class="cheat-pct">18%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Straight Draw (turn)</div>
+                        <div class="cheat-pct">17%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Overpair vs Underpair</div>
+                        <div class="cheat-pct">81%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">AA vs KK</div>
+                        <div class="cheat-pct">81%</div>
+                    </div>
+                    <div class="cheat-item">
+                        <div class="cheat-ratio">Pocket Pair vs Overcard</div>
+                        <div class="cheat-pct">54%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>🧮 Mental Math Shortcuts</h3>
+                <div class="example">
+                    <div class="example-title">Quick % from Ratio</div>
+                    <div class="example-calc">
+                        <strong>1:X formula:</strong> 100 ÷ (X + 1) = %<br>
+                        3:1 → 100 ÷ 4 = <span class="example-result">25%</span><br>
+                        4:1 → 100 ÷ 5 = <span class="example-result">20%</span><br>
+                        5:1 → 100 ÷ 6 = <span class="example-result">17%</span>
+                    </div>
+                </div>
+                <div class="example">
+                    <div class="example-title">Quick Ratio from %</div>
+                    <div class="example-calc">
+                        <strong>Reverse:</strong> (100 ÷ %) - 1 = X<br>
+                        25% → (100 ÷ 25) - 1 = <span class="example-result">3:1</span><br>
+                        20% → (100 ÷ 20) - 1 = <span class="example-result">4:1</span><br>
+                        33% → (100 ÷ 33) - 1 ≈ <span class="example-result">2:1</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tutorial-card">
+                <h3>⚠️ Common Mistakes to Avoid</h3>
+                <ul style="color: var(--text); padding-left: 20px; line-height: 2;">
+                    <li>Forgetting to include your opponent's bet in the pot when calculating odds</li>
+                    <li>Confusing pot odds with equity — they're not the same!</li>
+                    <li>Ignoring reverse implied odds when drawing to speculative hands</li>
+                    <li>Not considering whether opponent will actually pay off if you hit</li>
+                    <li>Overestimating implied odds in multi-way pots</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>InstaOdds — Train your poker math. Make better decisions.</p>
+        <p style="margin-top: 8px; font-size: 12px;">This is for educational purposes. Gamble responsibly.</p>
+    </footer>
+
+    <script>
+        // ============================================
+        // STATE
+        // ============================================
+        const state = {
+            currentSection: 'game',
+            gameMode: 'practice',
+            difficulty: 'beginner',
+            ratioMode: 'toPercent',
+            
+            // Game state
+            score: 0,
+            total: 0,
+            streak: 0,
+            bestStreak: 0,
+            timeRemaining: 0,
+            timerInterval: null,
+            questionsAnswered: 0,
+            gameActive: false,
+            
+            // Ratio trainer state
+            ratioScore: 0,
+            ratioTotal: 0,
+            ratioStreak: 0,
+            ratioTimer: 60,
+            ratioActive: false,
+            ratioInterval: null,
+            
+            // Implied game state
+            impliedScore: 0,
+            impliedStreak: 0,
+            impliedActive: false
+        };
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        function showSection(section) {
+            state.currentSection = section;
+            
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[onclick="showSection('${section}')"]`).classList.add('active');
+        }
+
+        // ============================================
+        // SCENARIO GENERATION
+        // ============================================
+        const scenarios = {
+            beginner: [
+                { pot: 100, bet: 50, question: 'ratio', answers: ['3:1', '2:1', '4:1', '1.5:1'], correct: 0 },
+                { pot: 200, bet: 100, question: 'ratio', answers: ['3:1', '2:1', '4:1', '1:1'], correct: 0 },
+                { pot: 100, bet: 100, question: 'ratio', answers: ['2:1', '3:1', '1:1', '1.5:1'], correct: 0 },
+                { pot: 150, bet: 75, question: 'ratio', answers: ['3:1', '2:1', '4:1', '1:1'], correct: 0 },
+                { pot: 80, bet: 40, question: 'ratio', answers: ['3:1', '2:1', '4:1', '1.5:1'], correct: 0 },
+                { pot: 100, bet: 33, question: 'ratio', answers: ['4:1', '3:1', '2:1', '5:1'], correct: 0 },
+                { pot: 200, bet: 67, question: 'ratio', answers: ['4:1', '3:1', '2:1', '5:1'], correct: 0 },
+                { pot: 150, bet: 50, question: 'ratio', answers: ['4:1', '3:1', '2:1', '5:1'], correct: 0 },
+            ],
+            intermediate: [
+                { pot: 87, bet: 43, question: 'percent', answers: ['33%', '25%', '40%', '50%'], correct: 0 },
+                { pot: 124, bet: 67, question: 'percent', answers: ['35%', '40%', '30%', '45%'], correct: 0 },
+                { pot: 215, bet: 118, question: 'percent', answers: ['35%', '40%', '45%', '30%'], correct: 0 },
+                { pot: 73, bet: 37, question: 'percent', answers: ['33%', '40%', '50%', '25%'], correct: 0 },
+                { pot: 156, bet: 89, question: 'percent', answers: ['36%', '33%', '40%', '45%'], correct: 0 },
+                { pot: 95, bet: 52, question: 'percent', answers: ['35%', '40%', '30%', '45%'], correct: 0 },
+                { pot: 203, bet: 112, question: 'percent', answers: ['35%', '33%', '40%', '45%'], correct: 0 },
+            ],
+            advanced: [
+                { pot: 100, bet: 75, question: 'callfold', equity: 40, correct: 0 },
+                { pot: 150, bet: 100, question: 'callfold', equity: 30, correct: 0 },
+                { pot: 80, bet: 60, question: 'callfold', equity: 45, correct: 0 },
+                { pot: 200, bet: 150, question: 'callfold', equity: 35, correct: 0 },
+                { pot: 120, bet: 90, question: 'callfold', equity: 43, correct: 0 },
+            ]
+        };
+
+        function getScenario() {
+            const pool = scenarios[state.difficulty];
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        // ============================================
+        // GAME LOGIC
+        // ============================================
+        function setGameMode(mode) {
+            state.gameMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.includes(mode === 'timed60' ? '60' : mode === 'timed120' ? '120' : mode === 'challenge' ? '10' : 'Practice'));
+            });
+        }
+
+        function setDifficulty(diff) {
+            state.difficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase() === diff);
+            });
+        }
+
+        function startGame() {
+            state.score = 0;
+            state.total = 0;
+            state.streak = 0;
+            state.bestStreak = 0;
+            state.questionsAnswered = 0;
+            state.gameActive = true;
+            
+            document.getElementById('game-start').style.display = 'none';
+            document.getElementById('game-play').style.display = 'block';
+            document.getElementById('game-results').style.display = 'none';
+            document.getElementById('timer-display').style.display = 'none';
+            
+            updateGameStats();
+            
+            if (state.gameMode === 'timed60') {
+                state.timeRemaining = 60;
+                document.getElementById('timer-display').style.display = 'block';
+                document.getElementById('timer').textContent = state.timeRemaining;
+                startTimer();
+            } else if (state.gameMode === 'timed120') {
+                state.timeRemaining = 120;
+                document.getElementById('timer-display').style.display = 'block';
+                document.getElementById('timer').textContent = state.timeRemaining;
+                startTimer();
+            }
+            
+            showQuestion();
+        }
+
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            
+            state.timerInterval = setInterval(() => {
+                state.timeRemaining--;
+                const timer = document.getElementById('timer');
+                timer.textContent = state.timeRemaining;
+                
+                if (state.timeRemaining <= 10) {
+                    timer.className = 'timer danger';
+                } else if (state.timeRemaining <= 20) {
+                    timer.className = 'timer warning';
+                }
+                
+                if (state.timeRemaining <= 0) {
+                    clearInterval(state.timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const scenario = getScenario();
+            const total = scenario.pot + scenario.bet;
+            const ratio = total / scenario.bet;
+            const percent = Math.round((scenario.bet / total) * 100);
+            
+            document.getElementById('pot-display').textContent = `$${scenario.pot}`;
+            document.getElementById('bet-display').textContent = `$${scenario.bet}`;
+            
+            const answersContainer = document.getElementById('answers-container');
+            const feedbackContainer = document.getElementById('feedback-container');
+            const nextBtn = document.getElementById('next-btn');
+            
+            feedbackContainer.innerHTML = '';
+            nextBtn.style.display = 'none';
+            
+            if (scenario.question === 'callfold') {
+                const equityNeeded = Math.round((scenario.bet / total) * 100);
+                document.getElementById('question-display').innerHTML = 
+                    `With ${percent}% pot odds, you have ${scenario.equity}% equity.<br><strong>Call or Fold?</strong>`;
+                
+                answersContainer.innerHTML = `
+                    <button class="answer-btn" onclick="checkAnswer(${scenario.equity > percent ? 'true' : 'false'}, ${scenario.equity > percent ? 'true' : 'false'})">Call ✓</button>
+                    <button class="answer-btn" onclick="checkAnswer(${scenario.equity > percent ? 'false' : 'true'}, ${scenario.equity > percent ? 'true' : 'false'})">Fold ✗</button>
+                `;
+                
+                answersContainer.dataset.correct = scenario.equity > percent ? 'call' : 'fold';
+            } else {
+                document.getElementById('question-display').textContent = 
+                    scenario.question === 'ratio' ? 'What are the pot odds?' : 'What are the pot odds (%)?';
+                
+                if (scenario.question === 'ratio') {
+                    const correctRatio = `${ratio.toFixed(1)}:1`.replace('.0:', ':');
+                    const wrong = generateWrongRatios(ratio);
+                    const answers = shuffle([correctRatio, ...wrong]);
+                    const correctIdx = answers.indexOf(correctRatio);
+                    
+                    answersContainer.innerHTML = answers.map((a, i) => 
+                        `<button class="answer-btn" onclick="checkAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                    ).join('');
+                } else {
+                    const wrong = generateWrongPercents(percent);
+                    const answers = shuffle([`${percent}%`, ...wrong]);
+                    const correctIdx = answers.indexOf(`${percent}%`);
+                    
+                    answersContainer.innerHTML = answers.map((a, i) => 
+                        `<button class="answer-btn" onclick="checkAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                    ).join('');
+                }
+            }
+        }
+
+        function checkAnswer(isCorrect, answer) {
+            if (!state.gameActive) return;
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            state.total++;
+            state.questionsAnswered++;
+            
+            if (isCorrect) {
+                state.score++;
+                state.streak++;
+                state.bestStreak = Math.max(state.bestStreak, state.streak);
+                
+                const clickedBtn = Array.from(buttons).find(b => b.textContent === answer);
+                if (clickedBtn) clickedBtn.classList.add('correct');
+                
+                showFeedback(true);
+            } else {
+                state.streak = 0;
+                
+                buttons.forEach(btn => {
+                    if (btn.textContent === answer) btn.classList.add('incorrect');
+                });
+                
+                showFeedback(false);
+            }
+            
+            updateGameStats();
+            
+            if (state.gameMode === 'challenge' && state.questionsAnswered >= 10) {
+                setTimeout(endGame, 1500);
+            } else {
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            const container = document.getElementById('feedback-container');
+            const scenario = getScenario();
+            const total = scenario.pot + scenario.bet;
+            const ratio = total / scenario.bet;
+            const percent = Math.round((scenario.bet / total) * 100);
+            
+            container.innerHTML = `
+                <div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    <div class="feedback-title">${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</div>
+                    <div class="feedback-math">
+                        Pot $${scenario.pot} + Bet $${scenario.bet} = $${total}<br>
+                        Odds = $${total} : $${scenario.bet} = ${ratio.toFixed(1)}:1<br>
+                        As % = $${scenario.bet} ÷ $${total} × 100 = <strong>${percent}%</strong>
+                    </div>
+                    <div class="feedback-explanation">
+                        ${isCorrect ? 'Great calculation!' : 'Remember: divide bet by (pot + bet), then multiply by 100'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateGameStats() {
+            document.getElementById('score-display').textContent = state.score;
+            document.getElementById('streak-display').textContent = state.streak;
+            
+            const accuracy = state.total > 0 ? Math.round((state.score / state.total) * 100) : '--';
+            document.getElementById('accuracy-display').textContent = accuracy + '%';
+        }
+
+        function nextQuestion() {
+            showQuestion();
+        }
+
+        function endGame() {
+            state.gameActive = false;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            
+            document.getElementById('game-play').style.display = 'none';
+            document.getElementById('game-results').style.display = 'block';
+            
+            const modeLabel = state.gameMode === 'challenge' ? '10' : (state.gameMode === 'timed60' ? '60' : '120');
+            document.getElementById('final-score').textContent = `${state.score}/${state.total}`;
+            document.getElementById('final-accuracy').textContent = state.total > 0 ? Math.round((state.score / state.total) * 100) + '%' : '0%';
+            document.getElementById('final-streak').textContent = state.bestStreak;
+            document.getElementById('final-time').textContent = state.gameMode.includes('timed') ? `${modeLabel - state.timeRemaining}s` : `${state.total} qs`;
+        }
+
+        // ============================================
+        // RATIO TRAINER
+        // ============================================
+        function setRatioMode(mode) {
+            state.ratioMode = mode;
+            document.querySelectorAll('#ratio .mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.includes(mode === 'toPercent' ? 'Ratio → %' : '% → Ratio'));
+            });
+        }
+
+        function startRatioTrainer() {
+            state.ratioScore = 0;
+            state.ratioTotal = 0;
+            state.ratioStreak = 0;
+            state.ratioTimer = 60;
+            state.ratioActive = true;
+            
+            document.getElementById('ratio-start').style.display = 'none';
+            document.getElementById('ratio-play').style.display = 'block';
+            document.getElementById('ratio-results').style.display = 'none';
+            
+            updateRatioStats();
+            showRatioQuestion();
+            startRatioTimer();
+        }
+
+        function startRatioTimer() {
+            if (state.ratioInterval) clearInterval(state.ratioInterval);
+            
+            const timer = document.getElementById('ratio-timer');
+            timer.className = 'timer';
+            
+            state.ratioInterval = setInterval(() => {
+                state.ratioTimer--;
+                timer.textContent = state.ratioTimer;
+                
+                if (state.ratioTimer <= 10) {
+                    timer.className = 'timer danger';
+                } else if (state.ratioTimer <= 20) {
+                    timer.className = 'timer warning';
+                }
+                
+                if (state.ratioTimer <= 0) {
+                    clearInterval(state.ratioInterval);
+                    endRatioTrainer();
+                }
+            }, 1000);
+        }
+
+        function showRatioQuestion() {
+            const ratioDisplay = document.getElementById('ratio-display');
+            const questionDisplay = document.getElementById('ratio-question');
+            const answersContainer = document.getElementById('ratio-answers');
+            
+            const commonRatios = [
+                { ratio: '1:1', percent: 50 },
+                { ratio: '2:1', percent: 33 },
+                { ratio: '3:1', percent: 25 },
+                { ratio: '4:1', percent: 20 },
+                { ratio: '5:1', percent: 17 },
+                { ratio: '6:1', percent: 14 },
+                { ratio: '3:2', percent: 40 },
+                { ratio: '2:3', percent: 60 },
+                { ratio: '4:3', percent: 43 },
+            ];
+            
+            const item = commonRatios[Math.floor(Math.random() * commonRatios.length)];
+            
+            if (state.ratioMode === 'toPercent') {
+                ratioDisplay.textContent = item.ratio;
+                questionDisplay.textContent = 'Convert to percentage';
+                
+                const wrong = generateClosePercents(item.percent);
+                const answers = shuffle([`${item.percent}%`, ...wrong]);
+                const correctIdx = answers.indexOf(`${item.percent}%`);
+                
+                answersContainer.innerHTML = answers.map((a, i) => 
+                    `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                ).join('');
+            } else {
+                ratioDisplay.textContent = `${item.percent}%`;
+                questionDisplay.textContent = 'Convert to ratio';
+                
+                const correctRatio = item.percent === 50 ? '1:1' : 
+                                     item.percent === 33 ? '2:1' :
+                                     item.percent === 25 ? '3:1' :
+                                     item.percent === 20 ? '4:1' :
+                                     item.percent === 17 ? '5:1' :
+                                     item.percent === 14 ? '6:1' :
+                                     item.percent === 40 ? '3:2' :
+                                     item.percent === 60 ? '2:3' : '4:3';
+                
+                const wrong = generateWrongRatiosText(correctRatio);
+                const answers = shuffle([correctRatio, ...wrong]);
+                const correctIdx = answers.indexOf(correctRatio);
+                
+                answersContainer.innerHTML = answers.map((a, i) => 
+                    `<button class="answer-btn" onclick="checkRatioAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+                ).join('');
+            }
+        }
+
+        function checkRatioAnswer(isCorrect, answer) {
+            if (!state.ratioActive) return;
+            
+            state.ratioTotal++;
+            
+            const buttons = document.querySelectorAll('#ratio-answers .answer-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (isCorrect) {
+                state.ratioScore++;
+                state.ratioStreak++;
+                const clickedBtn = Array.from(buttons).find(b => b.textContent === answer);
+                if (clickedBtn) clickedBtn.classList.add('correct');
+            } else {
+                state.ratioStreak = 0;
+                const clickedBtn = Array.from(buttons).find(b => b.textContent === answer);
+                if (clickedBtn) clickedBtn.classList.add('incorrect');
+            }
+            
+            updateRatioStats();
+            
+            setTimeout(() => {
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('correct', 'incorrect');
+                });
+                showRatioQuestion();
+            }, 800);
+        }
+
+        function updateRatioStats() {
+            document.getElementById('ratio-score').textContent = state.ratioScore;
+            document.getElementById('ratio-total').textContent = state.ratioTotal;
+            document.getElementById('ratio-streak').textContent = state.ratioStreak;
+        }
+
+        function endRatioTrainer() {
+            state.ratioActive = false;
+            
+            document.getElementById('ratio-play').style.display = 'none';
+            document.getElementById('ratio-results').style.display = 'block';
+            
+            document.getElementById('ratio-final').textContent = state.ratioScore;
+        }
+
+        // ============================================
+        // IMPLIED ODDS GAME
+        // ============================================
+        const impliedScenarios = [
+            { pot: 100, bet: 50, behind: 300, implied: 150, description: 'flush draw', equity: 35 },
+            { pot: 150, bet: 75, behind: 400, implied: 200, description: 'straight draw', equity: 32 },
+            { pot: 200, bet: 100, behind: 500, implied: 250, description: 'set mining', equity: 12 },
+            { pot: 80, bet: 40, behind: 200, implied: 80, description: 'gutter ball', equity: 16 },
+            { pot: 120, bet: 60, behind: 300, implied: 120, description: 'flush draw (monotone)', equity: 35 },
+        ];
+
+        function startImpliedGame() {
+            state.impliedScore = 0;
+            state.impliedStreak = 0;
+            state.impliedActive = true;
+            
+            document.getElementById('implied-start').style.display = 'none';
+            document.getElementById('implied-play').style.display = 'block';
+            
+            updateImpliedStats();
+            showImpliedQuestion();
+        }
+
+        function showImpliedQuestion() {
+            const scenario = impliedScenarios[Math.floor(Math.random() * impliedScenarios.length)];
+            const total = scenario.pot + scenario.bet;
+            const effectivePot = total + scenario.implied;
+            const nominalOdds = total / scenario.bet;
+            const effectiveOdds = effectivePot / scenario.bet;
+            const nominalPercent = Math.round((scenario.bet / total) * 100);
+            const effectivePercent = Math.round((scenario.bet / effectivePot) * 100);
+            
+            document.getElementById('implied-pot').textContent = `$${scenario.pot}`;
+            document.getElementById('implied-bet').textContent = `$${scenario.bet}`;
+            document.getElementById('implied-behind').textContent = `$${scenario.behind}`;
+            document.getElementById('implied-question').innerHTML = 
+                `You have a <strong>${scenario.description}</strong>. If you hit, you estimate you'll win an extra <strong>$${scenario.implied}</strong> on later streets.<br><br>` +
+                `<strong>Should you call?</strong>`;
+            
+            const answersContainer = document.getElementById('implied-answers');
+            
+            // Decision based on effective odds vs equity
+            const shouldCall = scenario.equity > effectivePercent;
+            
+            answersContainer.innerHTML = `
+                <button class="answer-btn" onclick="checkImpliedAnswer(${shouldCall ? 'true' : 'false'}, true)">Call ✓</button>
+                <button class="answer-btn" onclick="checkImpliedAnswer(${shouldCall ? 'false' : 'true'}, false)">Fold ✗</button>
+            `;
+            
+            // Store for feedback
+            answersContainer.dataset.correct = shouldCall ? 'call' : 'fold';
+            answersContainer.dataset.nominalPercent = nominalPercent;
+            answersContainer.dataset.effectivePercent = effectivePercent;
+            answersContainer.dataset.equity = scenario.equity;
+        }
+
+        function checkImpliedAnswer(isCorrect, userSaidCall) {
+            if (!state.impliedActive) return;
+            
+            const buttons = document.querySelectorAll('#implied-answers .answer-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            const answersContainer = document.getElementById('implied-answers');
+            const correct = answersContainer.dataset.correct;
+            const nominalPercent = parseInt(answersContainer.dataset.nominalPercent);
+            const effectivePercent = parseInt(answersContainer.dataset.effectivePercent);
+            const equity = parseInt(answersContainer.dataset.equity);
+            
+            if ((isCorrect && userSaidCall === (correct === 'call')) || (!isCorrect && userSaidCall !== (correct === 'call'))) {
+                state.impliedScore++;
+                state.impliedStreak++;
+                const clickedBtn = Array.from(buttons).find(b => b.textContent.includes(userSaidCall ? 'Call' : 'Fold'));
+                if (clickedBtn) clickedBtn.classList.add('correct');
+                showImpliedFeedback(true, nominalPercent, effectivePercent, equity);
+            } else {
+                state.impliedStreak = 0;
+                const clickedBtn = Array.from(buttons).find(b => b.textContent.includes(userSaidCall ? 'Call' : 'Fold'));
+                if (clickedBtn) clickedBtn.classList.add('incorrect');
+                showImpliedFeedback(false, nominalPercent, effectivePercent, equity);
+            }
+            
+            updateImpliedStats();
+            document.getElementById('implied-next').style.display = 'block';
+        }
+
+        function showImpliedFeedback(isCorrect, nominal, effective, equity) {
+            const container = document.getElementById('implied-feedback');
+            const verdict = equity > effective ? 'PROFITABLE' : 'NOT PROFITABLE';
+            
+            container.innerHTML = `
+                <div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    <div class="feedback-title">${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</div>
+                    <div class="feedback-math">
+                        Nominal pot odds: ${nominal}%<br>
+                        With implied odds: ~${effective}%<br>
+                        Your equity: ${equity}%
+                    </div>
+                    <div class="feedback-explanation">
+                        ${isCorrect ? 
+                            `You need >${effective}% equity to call. With ${equity}%, it's profitable!` :
+                            `With implied odds of ~${effective}%, you need >${effective}% equity to call. ${equity}% makes this ${verdict}.`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateImpliedStats() {
+            document.getElementById('implied-score').textContent = state.impliedScore;
+            document.getElementById('implied-streak').textContent = state.impliedStreak;
+        }
+
+        function nextImpliedQuestion() {
+            document.getElementById('implied-feedback').innerHTML = '';
+            document.getElementById('implied-next').style.display = 'none';
+            showImpliedQuestion();
+        }
+
+        // ============================================
+        // UTILITIES
+        // ============================================
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateWrongRatios(correct) {
+            const wrong = new Set();
+            const offsets = [-0.5, -0.3, 0.3, 0.5, 1];
+            
+            while (wrong.size < 3) {
+                const offset = offsets[Math.floor(Math.random() * offsets.length)];
+                const candidate = Math.max(0.5, correct + offset).toFixed(1);
+                if (candidate !== correct.toFixed(1)) {
+                    wrong.add(`${candidate}:1`.replace('.0:', ':'));
+                }
+            }
+            
+            return Array.from(wrong);
+        }
+
+        function generateWrongRatiosText(correct) {
+            const all = ['1:1', '2:1', '3:1', '4:1', '5:1', '6:1', '3:2', '2:3'];
+            return shuffle(all.filter(r => r !== correct)).slice(0, 3);
+        }
+
+        function generateWrongPercents(correct) {
+            const wrong = new Set();
+            const offsets = [-8, -5, 5, 8, 10];
+            
+            while (wrong.size < 3) {
+                const offset = offsets[Math.floor(Math.random() * offsets.length)];
+                const candidate = Math.max(5, Math.min(95, correct + offset));
+                if (candidate !== correct) {
+                    wrong.add(`${candidate}%`);
+                }
+            }
+            
+            return Array.from(wrong);
+        }
+
+        function generateClosePercents(correct) {
+            const offsets = [-8, -5, 5, 8, 10, 12, 15];
+            const candidates = offsets.map(o => Math.max(5, Math.min(95, correct + o)));
+            return shuffle(candidates).slice(0, 3).map(c => `${c}%`);
+        }
+
+        // ============================================
+        // KEYBOARD SHORTCUTS
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (!state.gameActive) return;
+            
+            const buttons = document.querySelectorAll('#answers-container .answer-btn');
+            
+            if (e.key >= '1' && e.key <= '4') {
+                const idx = parseInt(e.key) - 1;
+                if (buttons[idx]) {
+                    buttons[idx].click();
+                }
+            } else if (e.key === ' ' || e.key === 'Enter') {
+                const nextBtn = document.getElementById('next-btn');
+                if (nextBtn && nextBtn.style.display !== 'none') {
+                    nextBtn.click();
+                }
+            }
+        });
+
+        // ============================================
+        // INIT
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Nothing to init
+        });
+    </script>
+</body>
+</html>
