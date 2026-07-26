@@ -779,6 +779,93 @@
             text-transform: uppercase;
         }
 
+        /* Visual Chip Game */
+        .poker-table {
+            background: #1a472a;
+            border: 10px solid #3d2b1f;
+            border-radius: 100px;
+            height: 300px;
+            position: relative;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .chip-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            position: absolute;
+        }
+
+        .chip {
+            width: 40px;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: -4px;
+            border: 2px dashed rgba(255,255,255,0.3);
+            box-shadow: 0 2px 2px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .chip::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .chip.red { background: #ff4b4b; border-color: #990000; }
+        .chip.blue { background: #4b4bff; border-color: #000099; }
+        .chip.green { background: #4bff4b; border-color: #009900; }
+        .chip.black { background: #333; border-color: #000; }
+        .chip.white { background: #eee; border-color: #ccc; }
+
+        .pot-area {
+            position: absolute;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 200px;
+        }
+
+        .bet-area {
+            position: absolute;
+            bottom: 40px;
+            right: 100px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .bet-label {
+            position: absolute;
+            bottom: 10px;
+            right: 110px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .pot-label {
+            position: absolute;
+            top: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--success);
+            font-weight: bold;
+        }
+
         /* Keyboard hint */
         .keyboard-hint {
             text-align: center;
@@ -814,6 +901,7 @@
         <!-- Navigation -->
         <nav class="nav-tabs">
             <button class="nav-tab active" onclick="showSection('game')">Pot Odds</button>
+            <button class="nav-tab" onclick="showSection('visual-chips')">Visual Chips</button>
             <button class="nav-tab" onclick="showSection('equity')">Equity & Outs</button>
             <button class="nav-tab" onclick="showSection('ratio')">Ratio Trainer</button>
             <button class="nav-tab" onclick="showSection('implied')">Implied Odds</button>
@@ -927,6 +1015,59 @@
                         <button class="btn btn-primary" onclick="startGame()">Play Again</button>
                         <button class="btn" onclick="showSection('learn')" style="margin-left: 8px;">Review Concepts</button>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Chips -->
+        <section id="visual-chips" class="section">
+            <h2 class="section-title">Visual Chip Trainer</h2>
+            <p class="section-desc">Estimate pot odds by looking at chip stacks, just like at the real table.</p>
+
+            <div id="chips-start" class="game-card start-screen">
+                <div class="start-icon">🪙</div>
+                <div class="start-title">Visual Recognition</div>
+                <p class="start-desc">Count the stacks and calculate the ratio. Can you do it at a glance?</p>
+                <button class="btn btn-primary" onclick="startChipsGame()">Start Training</button>
+            </div>
+
+            <div id="chips-play" style="display: none;">
+                <div class="stats-bar">
+                    <div class="stat">
+                        <div class="stat-value" id="chips-score">0</div>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value streak" id="chips-streak">0</div>
+                        <div class="stat-label">Streak</div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="poker-table">
+                        <div class="pot-label">THE POT</div>
+                        <div class="pot-area" id="chips-pot-area">
+                            <!-- Chips here -->
+                        </div>
+                        <div class="bet-area" id="chips-bet-area">
+                            <!-- Bet chips here -->
+                        </div>
+                        <div class="bet-label">OPPONENT BETS</div>
+                    </div>
+
+                    <div class="scenario-question" id="chips-question">
+                        What are the pot odds?
+                    </div>
+
+                    <div class="answers" id="chips-answers">
+                        <!-- Generated by JS -->
+                    </div>
+
+                    <div id="chips-feedback"></div>
+
+                    <button class="next-btn" id="chips-next" style="display: none;" onclick="showChipsQuestion()">
+                        Next Situation →
+                    </button>
                 </div>
             </div>
         </section>
@@ -1358,7 +1499,13 @@
             equityScore: 0,
             equityActive: false,
             equityStep: 1, // 1: Count Outs, 2: Choose Rule, 3: Calculate %
-            currentEquityScenario: null
+            currentEquityScenario: null,
+
+            // Chips game state
+            chipsScore: 0,
+            chipsStreak: 0,
+            chipsActive: false,
+            currentChipsScenario: null
         };
 
         // ============================================
@@ -1723,6 +1870,122 @@
             } else {
                 showEquityScenario();
             }
+        }
+
+        // ============================================
+        // VISUAL CHIPS GAME
+        // ============================================
+        function startChipsGame() {
+            state.chipsScore = 0;
+            state.chipsStreak = 0;
+            state.chipsActive = true;
+            document.getElementById('chips-start').style.display = 'none';
+            document.getElementById('chips-play').style.display = 'block';
+            showChipsQuestion();
+        }
+
+        function renderChips(containerId, totalAmount) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            // Poker chip values: White (1), Red (5), Blue (10), Green (25), Black (100)
+            const values = [
+                { color: 'black', val: 100 },
+                { color: 'green', val: 25 },
+                { color: 'blue', val: 10 },
+                { color: 'red', val: 5 },
+                { color: 'white', val: 1 }
+            ];
+
+            let remaining = totalAmount;
+            let stackCount = 0;
+
+            values.forEach(v => {
+                const count = Math.floor(remaining / v.val);
+                if (count > 0) {
+                    const stacks = Math.ceil(count / 10); // Max 10 per visual stack
+                    for (let s = 0; s < stacks; s++) {
+                        const stackDiv = document.createElement('div');
+                        stackDiv.className = 'chip-stack';
+                        // Spread stacks slightly
+                        if (containerId === 'chips-pot-area') {
+                            stackDiv.style.left = `${Math.random() * 140}px`;
+                            stackDiv.style.top = `${Math.random() * 100}px`;
+                        } else {
+                            stackDiv.style.position = 'relative';
+                        }
+                        
+                        const chipsInThisStack = Math.min(10, count - (s * 10));
+                        for (let c = 0; c < chipsInThisStack; c++) {
+                            const chip = document.createElement('div');
+                            chip.className = `chip ${v.color}`;
+                            stackDiv.appendChild(chip);
+                        }
+                        container.appendChild(stackDiv);
+                        stackCount++;
+                    }
+                    remaining %= v.val;
+                }
+            });
+        }
+
+        function showChipsQuestion() {
+            const feedback = document.getElementById('chips-feedback');
+            const nextBtn = document.getElementById('chips-next');
+            const answersContainer = document.getElementById('chips-answers');
+            
+            feedback.innerHTML = '';
+            nextBtn.style.display = 'none';
+
+            // Generate a random simple scenario
+            const potSizes = [50, 100, 150, 200, 400];
+            const betSizes = [25, 50, 75, 100];
+            
+            const pot = potSizes[Math.floor(Math.random() * potSizes.length)];
+            const bet = betSizes[Math.floor(Math.random() * betSizes.length)];
+            
+            state.currentChipsScenario = { pot, bet };
+
+            renderChips('chips-pot-area', pot);
+            renderChips('chips-bet-area', bet);
+
+            const total = pot + bet;
+            const ratio = total / bet;
+            const correctRatio = `${ratio.toFixed(1)}:1`.replace('.0:', ':');
+            
+            const wrong = generateWrongRatios(ratio);
+            const answers = shuffle([correctRatio, ...wrong]);
+            const correctIdx = answers.indexOf(correctRatio);
+
+            answersContainer.innerHTML = answers.map((a, i) => 
+                `<button class="answer-btn" onclick="checkChipsAnswer(${i === correctIdx}, '${a}')">${a}</button>`
+            ).join('');
+        }
+
+        function checkChipsAnswer(isCorrect, answer) {
+            const feedback = document.getElementById('chips-feedback');
+            const nextBtn = document.getElementById('chips-next');
+            const buttons = document.querySelectorAll('#chips-answers .answer-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            const { pot, bet } = state.currentChipsScenario;
+            const total = pot + bet;
+            const ratio = (total / bet).toFixed(1).replace('.0', '');
+            const pct = Math.round((bet / total) * 100);
+
+            if (isCorrect) {
+                state.chipsScore++;
+                state.chipsStreak++;
+                feedback.innerHTML = `<div class="feedback correct"><div class="feedback-title">✓ Correct!</div><p>Pot ($${pot}) + Bet ($${bet}) = $${total}. Odds are ${ratio}:1 (${pct}%).</p></div>`;
+            } else {
+                state.chipsStreak = 0;
+                feedback.innerHTML = `<div class="feedback incorrect"><div class="feedback-title">✗ Incorrect</div><p>The pot was $${pot} and the bet was $${bet}.<br>Total $${total} to win $${bet} = <strong>${ratio}:1</strong>.</p></div>`;
+            }
+
+            document.getElementById('chips-score').textContent = state.chipsScore;
+            document.getElementById('chips-streak').textContent = state.chipsStreak;
+            nextBtn.style.display = 'block';
         }
 
         // ============================================
